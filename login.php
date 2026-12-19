@@ -18,11 +18,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $role     = $_POST['role'] ?? '';
 
-    if (!in_array($role, ['operator', 'officer'])) {
+    $map = role_map($role);
+    if (!$map) {
         $error = "Select your role.";
     } else {
         // 1. Find the user by email
-        $stmt = $conn->prepare("SELECT user_id, full_name, password, role FROM users WHERE email = ?");
+        $stmt = $conn->prepare("SELECT user_id, full_name, password, role, agency FROM users WHERE email = ?");
         $stmt->bind_param("s", $email);
         $stmt->execute();
         $user = $stmt->get_result()->fetch_assoc();
@@ -31,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // 2. Check the password against the stored hash
         if ($user && password_verify($password, $user['password'])) {
             // 3. The selected role must match the account's role
-            if ($user['role'] !== $role) {
+            if ($user['role'] !== $map[0] || $user['agency'] !== $map[1]) {
                 $error = "The selected role does not match this account.";
             } else {
                 session_regenerate_id(true); // safer session after login
@@ -40,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id']   = $user['user_id'];
                 $_SESSION['full_name'] = $user['full_name'];
                 $_SESSION['role']      = $user['role'];
+                $_SESSION['agency']    = $user['agency'];
 
                 // 5. Redirect based on role
                 $dest = $user['role'] === 'operator' ? 'operator_dashboard.php' : 'officer_dashboard.php';
