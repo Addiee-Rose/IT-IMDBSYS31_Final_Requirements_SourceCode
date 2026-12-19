@@ -80,7 +80,7 @@ try {
     $conn->commit(); // everything succeeded: save all changes
     // ---------- END OF TRANSACTION ----------
 
-    $_SESSION['flash_ok'] = "Request #$request_id " . $status . ".";
+    $_SESSION['flash_ok'] = "Request REQ-" . str_pad($request_id, 4, '0', STR_PAD_LEFT) . " " . $status . ".";
 } catch (Throwable $e) {
     $conn->rollback(); // something failed: undo ALL changes
     $_SESSION['flash_err'] = $e->getMessage();
