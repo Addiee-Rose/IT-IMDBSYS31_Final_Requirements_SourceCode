@@ -10,9 +10,30 @@ function require_role($role) {
         header("Location: login.php");
         exit;
     }
-    // Logged in but wrong role -> block
+
+    // Logged in but wrong role -> show a styled "Access denied" screen
     if ($_SESSION['role'] !== $role) {
         http_response_code(403);
-        die("Access denied. This page is for the " . htmlspecialchars($role) . " role only.");
+        $home = $_SESSION['role'] === 'operator' ? 'operator_dashboard.php' : 'officer_dashboard.php';
+        ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Access denied | LANTA(W)N</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-solo">
+    <div class="auth-card">
+        <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#183B66"/><path d="M6 24C10.5 16.5 16.5 12.5 24 12.5S37.5 16.5 42 24C37.5 31.5 31.5 35.5 24 35.5S10.5 31.5 6 24Z" fill="none" stroke="#F5A524" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#F5A524"/><rect x="26" y="20.5" width="3.2" height="3.2" rx="1" fill="#FFFFFF"/></svg>
+        <h2>Access denied</h2>
+        <p class="sub">This page is for the <?= htmlspecialchars($role) ?> role only.</p>
+        <a class="btn" href="<?= $home ?>">Back to my dashboard</a>
+    </div>
+</body>
+</html>
+<?php
+        exit;
     }
 }
