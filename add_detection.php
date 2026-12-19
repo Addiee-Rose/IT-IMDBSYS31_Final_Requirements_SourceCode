@@ -1,5 +1,6 @@
 <?php
 require 'auth.php';
+require 'layout.php';
 require_role('operator');
 
 $errors = [];
@@ -44,52 +45,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
+
+render_header('Add Plate Detection', 'add');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Add Detection | LANTA(W)N</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="card">
-    <h1>LANTA(W)N</h1>
-    <h2>Add Plate Detection</h2>
+<div class="panel panel-narrow">
+    <h3>Detection details</h3>
 
     <?php if (!empty($errors)): ?>
         <div class="error">
-            <?php foreach ($errors as $e): ?>
-                <p><?= htmlspecialchars($e) ?></p>
-            <?php endforeach; ?>
+            <?php foreach ($errors as $e): ?><p><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
         </div>
     <?php endif; ?>
 
     <form method="POST" action="add_detection.php">
-        <label>Plate number</label>
-        <input type="text" name="plate_number" maxlength="10" value="<?= htmlspecialchars($plate) ?>" required>
+        <div class="form-grid">
+            <div>
+                <label for="plate_number">Plate number</label>
+                <input type="text" id="plate_number" name="plate_number" maxlength="10" value="<?= htmlspecialchars($plate) ?>" required>
+            </div>
+            <div>
+                <label for="camera_location">Camera location</label>
+                <input type="text" id="camera_location" name="camera_location" value="<?= htmlspecialchars($camera) ?>" required>
+            </div>
+            <div>
+                <label for="detected_at">Date and time detected</label>
+                <input type="datetime-local" id="detected_at" name="detected_at" value="<?= htmlspecialchars($detected) ?>" required>
+            </div>
+            <div>
+                <label for="lighting">Lighting</label>
+                <select id="lighting" name="lighting" required>
+                    <option value="">-- Select --</option>
+                    <option value="day"   <?= $lighting === 'day'   ? 'selected' : '' ?>>Day</option>
+                    <option value="night" <?= $lighting === 'night' ? 'selected' : '' ?>>Night</option>
+                </select>
+            </div>
+            <div class="span-2">
+                <label for="remarks">Remarks (optional)</label>
+                <input type="text" id="remarks" name="remarks" maxlength="255" value="<?= htmlspecialchars($remarks) ?>">
+            </div>
+        </div>
 
-        <label>Camera location</label>
-        <input type="text" name="camera_location" value="<?= htmlspecialchars($camera) ?>" required>
-
-        <label>Date and time detected</label>
-        <input type="datetime-local" name="detected_at" value="<?= htmlspecialchars($detected) ?>" required>
-
-        <label>Lighting</label>
-        <select name="lighting" required>
-            <option value="">-- Select --</option>
-            <option value="day"   <?= $lighting === 'day'   ? 'selected' : '' ?>>Day</option>
-            <option value="night" <?= $lighting === 'night' ? 'selected' : '' ?>>Night</option>
-        </select>
-
-        <label>Remarks (optional)</label>
-        <input type="text" name="remarks" maxlength="255" value="<?= htmlspecialchars($remarks) ?>">
-
-        <button type="submit">Save detection</button>
+        <div class="form-actions">
+            <button type="submit">Save detection</button>
+            <a class="btn btn-secondary" href="detections.php">Cancel</a>
+        </div>
     </form>
-
-    <p class="link"><a href="detections.php">View detections</a> | <a href="operator_dashboard.php">Dashboard</a></p>
 </div>
-</body>
-</html>
+<?php render_footer(); ?>
