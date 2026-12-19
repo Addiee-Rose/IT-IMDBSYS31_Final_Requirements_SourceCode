@@ -1,5 +1,6 @@
 <?php
 require 'auth.php';
+require 'layout.php';
 require_role('operator');
 
 $errors = [];
@@ -39,9 +40,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         $stmt->bind_param("iis", $selected, $requester, $reason);
         $stmt->execute();
+        $newId = $stmt->insert_id;
         $stmt->close();
 
-        $success = "Request sent to the officers for review.";
+        $success = "Request " . req_ref($newId) . " was sent to the LTO/PNP officers for review.";
         $reason = '';
         $selected = 0;
     }
@@ -65,23 +67,17 @@ $stmt = $conn->prepare(
 $stmt->bind_param("i", $uid);
 $stmt->execute();
 $myRequests = $stmt->get_result();
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Owner-Info Requests | LANTA(W)N</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="card wide">
-    <h1>LANTA(W)N</h1>
-    <h2>Owner-Info Request</h2>
 
-    <?php if ($success !== ''): ?>
-        <div class="success"><?= htmlspecialchars($success) ?></div>
-    <?php endif; ?>
+render_header('Owner-Info Requests', 'requests');
+?>
+<?php if ($success !== ''): ?>
+    <div class="success"><?= htmlspecialchars($success) ?></div>
+<?php endif; ?>
+
+<div class="panel panel-narrow">
+    <h3>Refer request to LTO/PNP</h3>
+    <p>Owner information is only released by LTO or PNP officers.</p>
+
     <?php if (!empty($errors)): ?>
         <div class="error">
             <?php foreach ($errors as $e): ?><p><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
@@ -89,8 +85,8 @@ $myRequests = $stmt->get_result();
     <?php endif; ?>
 
     <form method="POST" action="request_info.php">
-        <label>Detection</label>
-        <select name="detection_id" required>
+        <label for="detection_id">Detection</label>
+        <select id="detection_id" name="detection_id" required>
             <option value="">-- Select a detection --</option>
             <?php while ($d = $detections->fetch_assoc()): ?>
                 <option value="<?= $d['detection_id'] ?>" <?= $selected === (int)$d['detection_id'] ? 'selected' : '' ?>>
@@ -100,26 +96,31 @@ $myRequests = $stmt->get_result();
             <?php endwhile; ?>
         </select>
 
-        <label>Reason for request (incident)</label>
-        <input type="text" name="reason" maxlength="255" value="<?= htmlspecialchars($reason) ?>" required>
+        <label for="reason">Reason for request</label>
+        <textarea id="reason" name="reason" maxlength="255" required><?= htmlspecialchars($reason) ?></textarea>
 
-        <button type="submit">Send request</button>
+        <div class="form-actions">
+            <button type="submit">Send referral</button>
+            <a class="btn btn-secondary" href="operator_dashboard.php">Cancel</a>
+        </div>
     </form>
+</div>
 
+<div class="panel">
     <h3>My requests</h3>
     <div class="table-wrap">
     <table>
         <thead>
-            <tr><th>ID</th><th>Plate</th><th>Reason</th><th>Status</th><th>Requested at</th></tr>
+            <tr><th>Reference</th><th>Plate</th><th>Reason</th><th>Status</th><th>Requested at</th></tr>
         </thead>
         <tbody>
         <?php if ($myRequests->num_rows === 0): ?>
-            <tr><td colspan="5">No requests yet.</td></tr>
+            <tr><td colspan="5" class="empty">No requests yet.</td></tr>
         <?php else: ?>
             <?php while ($r = $myRequests->fetch_assoc()): ?>
                 <tr>
-                    <td><?= $r['request_id'] ?></td>
-                    <td><?= htmlspecialchars($r['plate_number']) ?></td>
+                    <td class="strong"><?= req_ref($r['request_id']) ?></td>
+                    <td class="strong"><?= htmlspecialchars($r['plate_number']) ?></td>
                     <td><?= htmlspecialchars($r['reason']) ?></td>
                     <td><span class="badge <?= $r['status'] ?>"><?= ucfirst($r['status']) ?></span></td>
                     <td><?= htmlspecialchars($r['requested_at']) ?></td>
@@ -129,8 +130,5 @@ $myRequests = $stmt->get_result();
         </tbody>
     </table>
     </div>
-
-    <p class="link"><a href="detections.php">Detections</a> | <a href="operator_dashboard.php">Dashboard</a></p>
 </div>
-</body>
-</html>
+<?php render_footer(); ?>
