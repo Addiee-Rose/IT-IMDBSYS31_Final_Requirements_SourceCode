@@ -1,5 +1,6 @@
 <?php
 require 'db.php';
+require 'layout.php';
 
 $errors = [];
 $full_name = '';
@@ -66,43 +67,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Register | LANTA(W)N</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="card">
-    <h1>LANTA(W)N</h1>
-    <h2>Create an account</h2>
+<body class="auth">
+    <div class="auth-brand">
+        <div class="lockup"><?= logo_mark() ?><?= wordmark() ?></div>
+    </div>
 
-    <?php if (!empty($errors)): ?>
-        <div class="error">
-            <?php foreach ($errors as $e): ?>
-                <p><?= htmlspecialchars($e) ?></p>
-            <?php endforeach; ?>
+    <main class="auth-panel">
+        <div class="auth-card">
+            <h2>Create an account</h2>
+            <p class="sub">Enter your details and choose your role.</p>
+
+            <?php if (!empty($errors)): ?>
+                <div class="error">
+                    <?php foreach ($errors as $e): ?>
+                        <p><?= htmlspecialchars($e) ?></p>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <form method="POST" action="register.php">
+                <label for="full_name">Full name</label>
+                <input type="text" id="full_name" name="full_name" value="<?= htmlspecialchars($full_name) ?>" required>
+
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <label for="confirm">Confirm password</label>
+                <input type="password" id="confirm" name="confirm" required>
+
+                <span class="label">Role</span>
+                <?php role_cards($role); ?>
+
+                <button type="submit" class="btn-block">Register</button>
+            </form>
+
+            <p class="sub" style="margin:18px 0 0;text-align:center">Already have an account? <a href="login.php">Log in</a></p>
         </div>
-    <?php endif; ?>
-
-    <form method="POST" action="register.php">
-        <label>Full name</label>
-        <input type="text" name="full_name" value="<?= htmlspecialchars($full_name) ?>" required>
-
-        <label>Email</label>
-        <input type="email" name="email" value="<?= htmlspecialchars($email) ?>" required>
-
-        <label>Password</label>
-        <input type="password" name="password" required>
-
-        <label>Confirm password</label>
-        <input type="password" name="confirm" required>
-
-        <label>Role</label>
-        <select name="role" required>
-            <option value="">-- Select role --</option>
-            <option value="operator" <?= $role === 'operator' ? 'selected' : '' ?>>CCTV Control Room Operator</option>
-            <option value="officer" <?= $role === 'officer' ? 'selected' : '' ?>>LTO/PNP Officer</option>
-        </select>
-
-        <button type="submit">Register</button>
-    </form>
-
-    <p class="link">Already have an account? <a href="login.php">Log in</a></p>
-</div>
+    </main>
 </body>
 </html>
