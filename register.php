@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($password !== $confirm) {
         $errors[] = "Passwords do not match.";
     }
-    if (!in_array($role, ['operator', 'officer'])) {
+    if (!role_map($role)) {
         $errors[] = "Select a valid role.";
     }
 
@@ -48,9 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $stmt = $conn->prepare(
-            "INSERT INTO users (full_name, email, password, role) VALUES (?, ?, ?, ?)"
+            "INSERT INTO users (full_name, email, password, role, agency) VALUES (?, ?, ?, ?, ?)"
         );
-        $stmt->bind_param("ssss", $full_name, $email, $hash, $role);
+        $map = role_map($role);   // operator / LTO / PNP -> role + agency
+        $stmt->bind_param("sssss", $full_name, $email, $hash, $map[0], $map[1]);
         $stmt->execute();
         $stmt->close();
 
