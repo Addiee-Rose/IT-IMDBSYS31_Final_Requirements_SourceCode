@@ -4,18 +4,10 @@
 
 require 'db.php';
 
-function require_role($role) {
-    // Not logged in -> go to login
-    if (!isset($_SESSION['user_id'])) {
-        header("Location: login.php");
-        exit;
-    }
-
-    // Logged in but wrong role -> show a styled "Access denied" screen
-    if ($_SESSION['role'] !== $role) {
-        http_response_code(403);
-        $home = $_SESSION['role'] === 'operator' ? 'operator_dashboard.php' : 'officer_dashboard.php';
-        ?>
+// Styled stand-alone "Access denied" screen
+function access_denied_page($text, $home) {
+    http_response_code(403);
+    ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,12 +20,34 @@ function require_role($role) {
     <div class="auth-card">
         <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#183B66"/><path d="M6 24C10.5 16.5 16.5 12.5 24 12.5S37.5 16.5 42 24C37.5 31.5 31.5 35.5 24 35.5S10.5 31.5 6 24Z" fill="none" stroke="#F5A524" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#F5A524"/><rect x="26" y="20.5" width="3.2" height="3.2" rx="1" fill="#FFFFFF"/></svg>
         <h2>Access denied</h2>
-        <p class="sub">This page is for the <?= htmlspecialchars($role) ?> role only.</p>
+        <p class="sub"><?= htmlspecialchars($text) ?></p>
         <a class="btn" href="<?= $home ?>">Back to my dashboard</a>
     </div>
 </body>
 </html>
 <?php
+    exit;
+}
+
+function home_page() {
+    return ($_SESSION['role'] ?? '') === 'operator' ? 'operator_dashboard.php' : 'officer_dashboard.php';
+}
+
+function require_role($role) {
+    // Not logged in -> go to login
+    if (!isset($_SESSION['user_id'])) {
+        header("Location: login.php");
         exit;
+    }
+    // Logged in but wrong role -> block
+    if ($_SESSION['role'] !== $role) {
+        access_denied_page("This page is for the " . $role . " role only.", home_page());
+    }
+}
+
+// Extra check for agency-only pages (e.g. the PNP watch-list)
+function require_agency($agency) {
+    if (($_SESSION['agency'] ?? '') !== $agency) {
+        access_denied_page("This page is for " . $agency . " personnel only.", home_page());
     }
 }
